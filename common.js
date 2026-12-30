@@ -1,0 +1,13 @@
+'use strict';
+const app=document.getElementById('app'), live=document.getElementById('live');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const msg=(t,bad=false)=>{live.textContent=t;live.classList.toggle('error',bad)};
+const view=(html,focus=true)=>{const hadContent=app.children.length>0;app.innerHTML=html;msg('');app.querySelectorAll('.table-scroll').forEach(el=>{el.tabIndex=0;el.setAttribute('role','region');el.setAttribute('aria-label','Scrollable table')});app.querySelectorAll('thead th').forEach(el=>el.scope='col');if(focus&&hadContent){let h=app.querySelector('h2');if(h){h.tabIndex=-1;h.focus();}}};
+const btn=(t,id,secondary=false)=>`<button type="button" id="${id}" class="${secondary?'secondary':''}">${esc(t)}</button>`;
+const on=(id,fn)=>document.getElementById(id).addEventListener('click',fn);
+const pick=(name,items,chosen=null)=>items.map(([v,t])=>`<label class="choice"><input type="radio" name="${esc(name)}" value="${esc(v)}" ${String(chosen)===String(v)?'checked':''}><span>${esc(t)}</span></label>`).join('');
+const selected=n=>app.querySelector(`input[name="${n}"]:checked`)?.value;
+const checks=(items,name='task')=>items.map((t,i)=>`<label class="choice"><input type="checkbox" name="${name}" value="${i}"><span>${esc(t)}</span></label>`).join('');
+const marked=n=>[...app.querySelectorAll(`input[name="${n}"]:checked`)].map(x=>+x.value);
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const download=(name,content)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
